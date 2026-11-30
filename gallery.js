@@ -225,12 +225,23 @@
   }
   const manageBar=$('gallery-manage-bar');
   const createAlbum=document.createElement('button');createAlbum.type='button';createAlbum.className='quiet-button';createAlbum.textContent='＋ 新建相册';
-  const addMedia=document.createElement('a');addMedia.className='primary-button';addMedia.textContent='＋ 照片 / 视频';addMedia.hidden=true;
+  const addMedia=document.createElement('button');addMedia.id='gallery-add-media';addMedia.type='button';addMedia.className='primary-button';addMedia.textContent='添加照片和视频';addMedia.hidden=true;addMedia.setAttribute('aria-haspopup','dialog');
   manageBar.prepend(createAlbum,addMedia);
   const createDialog=document.createElement('dialog');createDialog.className='sync-dialog album-create-dialog';createDialog.setAttribute('aria-labelledby','album-create-title');
   createDialog.innerHTML='<header class="sync-heading"><h2 id="album-create-title">新建相册</h2><button class="sync-close" type="button" aria-label="关闭新建相册">×</button></header><form><label for="new-album-title">名称</label><input id="new-album-title" maxlength="60" required autocomplete="off"><label for="new-album-folder" class="album-folder-label"><input id="new-album-folder" type="checkbox"> 创建分类，里面可以放子相册</label><p class="form-error" role="alert"></p><button class="primary-button" type="submit">创建</button></form>';
   document.body.append(createDialog);
-  function manage(){createAlbum.hidden=!!selected;addMedia.hidden=!selected;if(selected)addMedia.href=`record.html?kind=gallery&album=${encodeURIComponent(selected.id)}&new=1`;}
+  function manage(){createAlbum.hidden=!!selected;addMedia.hidden=!selected;}
+  let uploadNoticeTimer;
+  const uploadNotice=document.createElement('p');
+  uploadNotice.className='action-toast';
+  uploadNotice.setAttribute('role','status');
+  gallery.append(uploadNotice);
+  addMedia.addEventListener('click',()=>GalleryUpload.open(selected,count=>{
+    clearTimeout(uploadNoticeTimer);
+    uploadNotice.textContent=`已添加 ${count} 个照片或视频`;
+    uploadNotice.classList.add('visible');
+    uploadNoticeTimer=setTimeout(()=>uploadNotice.classList.remove('visible'),4000);
+  }));
   createAlbum.addEventListener('click',()=>{$('new-album-title').value='';$('new-album-folder').checked=false;createDialog.querySelector('.form-error').textContent='';createDialog.querySelector('[type=submit]').textContent=GitHubSync.connected()?'创建并同步':'创建';createDialog.showModal();});
   createDialog.querySelector('.sync-close').addEventListener('click',()=>createDialog.close());
   createDialog.querySelector('form').addEventListener('submit',async event=>{

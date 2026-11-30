@@ -8,6 +8,7 @@
   const healthDate=SyncModel.dateOK(requestedDate)?requestedDate:SyncModel.shanghaiDate();
   const id=params.get('id'),isNew=params.has('new');
   let cityId=params.get('city')||'360500',albumId=params.get('album')||'',row=null,photos=[],additions=[],dirty=false,busy=false,viewerIndex=0,timer,deletePending=false;
+  let albumTitle='';
   document.body.dataset.journal=travel?'travel':gallery?'gallery':kind;
   $('mood-field').hidden=game||food||travel||gallery||health;$('food-fields').hidden=!food;$('game-name-field').hidden=!game;$('duration-field').hidden=!game;$('record-game-name').required=game;
   if(health)$('record-date').readOnly=true;
@@ -89,8 +90,8 @@
   }
   async function edit(){
     additions=[];photos=[...(row?.imageIds||[])];dirty=false;backLink();$('record-view').hidden=true;$('record-form').hidden=false;$('edit-record').hidden=true;$('delete-record').hidden=true;
-    $('editor-title').textContent=health?(row?'编辑健康记录':'记录身体状况'):row?'编辑记录':travel?'收藏这一程':gallery?'添加相册回忆':food?'记录食物':game?'记一场游戏':'记录今天';
-    $('record-title').value=row?.title||(health?'健康记录':'');$('record-game-name').value=row?.gameName||'';$('record-date').value=row?.date||(health?healthDate:today());$('record-mood').value=row?.mood||'晴朗';$('record-duration').value=String(row?.duration??60);$('record-note').value=row?.note||'';$('record-error').textContent='';
+    $('editor-title').textContent=health?(row?'编辑健康记录':'记录身体状况'):row?'编辑记录':travel?'收藏这一程':gallery?'添加照片和视频':food?'记录食物':game?'记一场游戏':'记录今天';
+    $('record-title').value=row?.title||(health?'健康记录':albumTitle);$('record-game-name').value=row?.gameName||'';$('record-date').value=row?.date||(health?healthDate:today());$('record-mood').value=row?.mood||'晴朗';$('record-duration').value=String(row?.duration??60);$('record-note').value=row?.note||'';$('record-error').textContent='';
     if(health)healthConsent.checked=false;
     $('record-food-type').value=row?.foodType||(['meal','favorite','avoid'].includes(params.get('type'))?params.get('type'):'meal');$('record-food-name').value=row?.foodName||'';$('record-person').value=row?.person||'我们';$('record-meal').value=row?.meal||'午餐';
     if(food){const details=SyncModel.foodDetails(row);$('record-food-category').value=row?details.category:(SyncModel.foodCategories[params.get('category')]?params.get('category'):'food');$('record-food-brand').value=details.brand;$('record-note').value=details.note;}
@@ -111,6 +112,9 @@
   $('record-form').addEventListener('submit',async event=>{
     event.preventDefault();if(busy||GitHubSync.busy())return;
     const title=$('record-title').value.trim(),content=$('record-note').value.trim(),note=food?SyncModel.foodNote($('record-food-category').value,$('record-food-brand').value,content):content,gameName=$('record-game-name').value.trim();
+    if(gallery&&!photos.length&&(!row||row.imageIds.length)){
+      $('record-error').textContent='请先选择照片或视频';return;
+    }
     if(!title||(!food&&!note&&!photos.length)||(game&&!gameName)){$('record-error').textContent='请填写标题，并添加正文、照片或视频';return;}
     const publish=GitHubSync.connected()&&(health?event.submitter===saveLocal&&healthConsent.checked:event.submitter!==saveLocal);
     const date=health?(row?.date||healthDate):$('record-date').value;
@@ -156,7 +160,15 @@
         if(row)await show();else await edit();
       }else if(isNew){
         if(travel&&!SyncModel.cities[cityId])throw new Error('请选择旅行城市');
-        if(gallery){let catalog=await GalleryData.load(),album=GalleryData.find(albumId,catalog);if(!album){await Memories.refresh();catalog=await GalleryData.load();album=GalleryData.find(albumId,catalog);}if(!album||album.children)throw new Error('请先从照相馆中选择一个相册');}
+        if(gallery){
+          let catalog=await GalleryData.load(),album=GalleryData.find(albumId,catalog);
+          if(!album){await Memories.refresh();catalog=await GalleryData.load();album=GalleryData.find(albumId,catalog);}
+          if(!album||album.children)throw new Error('请先从照相馆中选择一个相册');
+          albumTitle=album.title;
+          $('editor-title').after(document.querySelector('.photo-heading'),$('editor-photos'));
+          const note=$('record-note');
+          note.parentElement.firstChild.textContent='说明（可选）';note.rows=3;
+        }
         await edit();
       }else{row=id?await Memories.get(id):null;if(row&&row.kind===kind)await show();else{$('record-missing').hidden=false;backLink();}}
     }catch(error){toast(error.message||'记录暂时无法读取，请检查浏览器存储权限。');$('record-missing').hidden=false;backLink();}
