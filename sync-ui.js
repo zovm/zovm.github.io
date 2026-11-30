@@ -10,6 +10,7 @@
     <form id="github-connect-form"><a class="primary-button github-authorize" target="_blank" rel="noopener noreferrer" href="${authorize}">前往 GitHub 登录并授权</a><ol class="sync-steps"><li>选择 Only select repositories，再选择 <b>zovm.github.io</b>。</li><li>将 Contents 设为 <b>Read and write</b>，生成授权。</li><li>复制生成的授权令牌，粘贴到下方。</li></ol><label class="sync-token-label" for="github-token">GitHub 授权令牌</label><div class="sync-connect-row"><input id="github-token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" required><button class="primary-button" type="submit">连接</button></div><p class="sync-session-note">授权仅在当前标签页保留。账号密码在 GitHub 官方页面输入。</p></form>
     <section class="sync-pending"><h3 id="sync-pending-title">待同步</h3><ul id="sync-pending-list"></ul></section>
     <p class="sync-public-note">同步后的文字、照片和视频会在网站公开展示。</p>
+    <label class="sync-health-choice" id="sync-health-choice" hidden><input id="sync-include-health" type="checkbox"><span id="sync-health-label"></span></label>
     <p class="sync-message" id="sync-message" role="status" aria-live="polite"></p>
     <div class="sync-actions"><button class="primary-button" id="publish-memories" type="button">同步到网站</button><button class="quiet-button" id="github-disconnect" type="button">退出连接</button></div>
     <details class="sync-backup"><summary>本地备份</summary><div><button class="quiet-button" id="backup-all" type="button">导出全部</button><label class="quiet-button" for="restore-all">导入备份</label><input id="restore-all" type="file" accept=".json,application/json" hidden></div></details>`;
@@ -17,7 +18,7 @@
   const $=id=>document.getElementById(id),buttons=[];
   let actionHub=null,actionPanel=null,actionToggle=null,actionBadge=null,backupBusy=false,backupTimer;
   const quickBackupButtons=[];
-  const labels={daily:'dailyM',game:'gameM',food:'foodM',gallery:'照相馆',travel:'旅行'};
+  const labels={daily:'dailyM',game:'gameM',food:'foodM',gallery:'照相馆',travel:'旅行',health:'健康日历'};
   const makeButton=(label,action)=>{const button=document.createElement('button');button.type='button';button.className='quiet-button';button.textContent=label;button.addEventListener('click',action);return button;};
   function addControls(container) {
     const controls=document.createElement('div');controls.className='sync-controls';
@@ -76,7 +77,9 @@
     $('sync-account').textContent=session?'已连接 '+session.login+' · zovm.github.io':'未连接 · 内容先保存在当前设备';
     $('github-connect-form').hidden=!!session;$('github-disconnect').hidden=!session;
     $('github-disconnect').disabled=busy;$('publish-memories').disabled=busy;
-    $('publish-memories').textContent=busy?'同步中…':session?(count?'同步到网站':'获取网站最新内容'):'连接后同步';
+    $('sync-include-health').disabled=busy;
+    const hasPublication=count||(!$('sync-health-choice').hidden&&$('sync-include-health').checked);
+    $('publish-memories').textContent=busy?'同步中…':session?(hasPublication?'同步到网站':'获取网站最新内容'):'连接后同步';
     $('backup-all').disabled=busy||backupBusy;for(const button of quickBackupButtons)button.disabled=busy||backupBusy;
     if(actionBadge){actionBadge.hidden=!count;actionBadge.textContent=count>99?'99+':String(count);if(actionPanel.hidden)actionToggle.setAttribute('aria-label',count?`展开操作菜单，${count} 项待同步`:'展开操作菜单');}
     document.dispatchEvent(new CustomEvent('zengmin:account-changed',{detail:{connected:!!session,busy}}));
@@ -84,9 +87,15 @@
   async function refresh(){
     if(refreshing)return;refreshing=true;
     try {
-      const pending=await Memories.pending();count=pending.records.length+pending.albums.length;$('sync-pending-title').textContent=`待同步 · ${count}`;
+      const pending=await Memories.pending();
+      const regularRecords=pending.records.filter(row=>row.kind!=='health');
+      const healthChanges=pending.records.length-regularRecords.length;
+      count=regularRecords.length+pending.albums.length;
+      $('sync-pending-title').textContent=`待同步 · ${count}`;
+      $('sync-health-choice').hidden=!healthChanges;
+      $('sync-health-label').textContent=`同时公开同步健康记录（${healthChanges} 项）`;
       $('sync-pending-list').replaceChildren();
-      for(const row of [...pending.albums.map(row=>({...row,kind:'gallery',isAlbum:true})),...pending.records].slice(0,30)){
+      for(const row of [...pending.albums.map(row=>({...row,kind:'gallery',isAlbum:true})),...regularRecords].slice(0,30)){
         const li=document.createElement('li'),title=document.createElement('span'),meta=document.createElement('span');
         title.textContent=row.deleted?'删除一条记录':row.title;meta.textContent=labels[row.kind]+(row.isAlbum?' · 新相册':row.date?' · '+row.date:'');li.append(title,meta);$('sync-pending-list').append(li);
       }
@@ -104,12 +113,12 @@
       $('github-token').value='';message('已连接，可以同步本地回忆。');await refresh();
     }catch(error){message(error.message,true);}finally{submit.disabled=false;state();}
   }
-  async function runSync(){
+  async function runSync(selection={}){
     if(busy)throw new Error('正在同步，请稍候');
     if(!session){await open();$('github-token').focus();throw new Error('请先连接 GitHub。内容已保存在本地。');}
     busy=true;setActions(false);state();if(!dialog.open)dialog.showModal();message('正在读取网站最新内容…');
     try {
-      const action=async()=>new SyncClient(session.token).publish({pending:await Memories.pending(),asset:Memories.image,apply:Memories.applyRemote,progress:message});
+      const action=async()=>new SyncClient(session.token).publish({pending:await Memories.pendingPublication(selection),asset:Memories.image,apply:Memories.applyRemote,progress:message});
       const result=navigator.locks?await navigator.locks.request('zengmin-github-sync',{ifAvailable:true},lock=>{if(!lock)throw new Error('另一个标签页正在同步，请稍后重试。');return action();}):await action();
       const conflicts=result.conflicts?.length||0;
       message(result.count?`已同步 ${result.count} 项。网站更新需要片刻。${conflicts?'同时发生的修改已保留，请查看两份记录。':''}`:'已获取网站最新内容。');
@@ -117,10 +126,16 @@
     }catch(error){
       if(error.status===401){session=null;try{sessionStorage.removeItem(KEY);}catch{}}
       message(error.message||'同步未完成，内容仍保存在本地。',true);throw error;
-    }finally{busy=false;await refresh();state();}
+    }finally{busy=false;$('sync-include-health').checked=false;await refresh();state();}
   }
   $('github-connect-form').addEventListener('submit',connect);
-  $('publish-memories').addEventListener('click',()=>{if(!session){$('github-token').focus();message('先完成上方 GitHub 授权，再粘贴令牌连接。');}else runSync().catch(()=>{});});
+  $('sync-include-health').addEventListener('change',state);
+  dialog.addEventListener('close',()=>{$('sync-include-health').checked=false;state();});
+  $('publish-memories').addEventListener('click',()=>{
+    if(!session){$('github-token').focus();message('先完成上方 GitHub 授权，再粘贴令牌连接。');return;}
+    const includeHealth=!$('sync-health-choice').hidden&&$('sync-include-health').checked;
+    runSync({includeHealth}).catch(()=>{});
+  });
   $('github-disconnect').addEventListener('click',()=>{session=null;try{sessionStorage.removeItem(KEY);}catch{}message('已退出连接，本地回忆已保留。');state();});
   dialog.querySelector('.sync-close').addEventListener('click',()=>dialog.close());
   function backupMessage(text,error=false){

@@ -1,0 +1,149 @@
+.health-shell {
+  width: min(900px, calc(100% - 48px));
+  margin-inline: auto;
+  padding: 100px 0 46px;
+}
+
+.health-shell > h1 {
+  margin: 0 0 24px;
+  color: var(--ink);
+  font: 400 clamp(28px, 5vw, 43px)/1.35 var(--serif);
+  letter-spacing: .045em;
+}
+
+.health-calendar {
+  padding: clamp(15px, 3.4vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.health-calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.health-month-heading h2 {
+  margin: 0;
+  font: 400 clamp(25px, 4vw, 34px)/1.35 var(--serif);
+  font-variant-numeric: tabular-nums;
+}
+
+.health-summary {
+  margin: 6px 0 0;
+  color: var(--accent-strong);
+  font-size: 14px;
+}
+
+.health-month-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.health-month-controls .quiet-button {
+  padding-inline: 13px;
+  white-space: nowrap;
+}
+
+.health-month-controls .health-today-button {
+  background: var(--accent-wash);
+  color: var(--accent-strong);
+}
+
+.health-calendar-table {
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 4px;
+}
+
+.health-calendar-table th {
+  padding: 7px 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.health-calendar-table th:nth-last-child(-n+2) {
+  color: var(--accent-strong);
+}
+
+.health-calendar-table td {
+  padding: 0;
+}
+
+.health-day {
+  position: relative;
+  display: grid;
+  min-height: clamp(47px, 8.1vw, 68px);
+  place-items: center;
+  padding: 2px 0 8px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: var(--ink);
+  background: #ffffff75;
+  font-size: clamp(15px, 2.4vw, 20px);
+  font-variant-numeric: tabular-nums;
+  transition: background .15s ease;
+}
+
+.health-day:hover {
+  background: var(--accent-wash);
+}
+
+.health-day[aria-current="date"] {
+  border-color: var(--accent-strong);
+  background: var(--accent-wash);
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.health-day:focus-visible {
+  outline-offset: 1px;
+}
+
+.health-day.has-record::after,
+.health-record-key span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-strong);
+}
+
+.health-day.has-record::after {
+  position: absolute;
+  bottom: 7px;
+  content: "";
+}
+
+.health-record-key {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 12px 4px 0;
+  font-size: 14px;
+}
+
+@media (max-width: 580px) {
+  .health-shell {
+    width: calc(100% - 26px);
+    padding-top: 83px;
+  }
+
+  .health-shell > h1 { margin-left: 5px; }
+  .health-calendar { padding: 13px 9px; border-radius: 21px; }
+  .health-calendar-header { flex-direction: column; align-items: stretch; margin-inline: 6px; }
+  .health-month-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+  .health-month-controls { flex-wrap: nowrap; }
+  .health-month-controls .quiet-button { flex: 1; }
+  .health-calendar-table { border-spacing: 3px; }
+  .health-day { border-radius: 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .health-day { transition: none; }
+}

@@ -5,7 +5,7 @@
   const MAX_FILE = 50 * 1024 * 1024;
   const mimeExtensions = Object.assign(Object.create(null),{'image/jpeg':'jpg','image/png':'png','image/webp':'webp','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov'});
   const cities = Object.assign(Object.create(null),{'360500':'新余','360100':'南昌','430100':'长沙','361100':'上饶','330800':'衢州','330600':'绍兴','320100':'南京'});
-  const kinds = ['daily','game','food','travel','gallery'];
+  const kinds = ['daily','game','food','travel','gallery','health'];
   const foodCategories = Object.assign(Object.create(null),{tea:'奶茶',food:'食物',drink:'饮料'});
   // Keep food metadata in ordinary note lines so older clients and backups retain it.
   function foodDetails(row) {
@@ -28,6 +28,13 @@
     if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
     const date = new Date(value + 'T00:00:00Z');
     return Number.isFinite(+date) && date.toISOString().slice(0,10) === value;
+  }
+  const shanghaiFormatter = new Intl.DateTimeFormat('en-CA', {
+    timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'
+  });
+  function shanghaiDate(now = new Date()) {
+    const parts = shanghaiFormatter.formatToParts(now);
+    return ['year','month','day'].map(key=>parts.find(part=>part.type===key).value).join('-');
   }
   function record(row) {
     if (!row || !validId(row.id) || !kinds.includes(row.kind)) throw new Error('记录格式不正确');
@@ -113,7 +120,7 @@
     result.updated = new Date(Math.max(Date.now(),Date.parse(result.updated)+1)).toISOString();
     return {manifest:manifest(result),acks,conflicts};
   }
-  const api = {FORMAT,MAX_FILE,mimeExtensions,cities,kinds,foodCategories,foodDetails,foodNote,uid,validId,dateOK,record,album,media,empty,manifest,merge};
+  const api = {FORMAT,MAX_FILE,mimeExtensions,cities,kinds,foodCategories,foodDetails,foodNote,uid,validId,dateOK,shanghaiDate,record,album,media,empty,manifest,merge};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else globalThis.SyncModel = api;
 })();

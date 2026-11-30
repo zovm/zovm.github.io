@@ -92,7 +92,9 @@
     for(const photo of photos) if(!model.validId(photo.id)||!(photo.blob instanceof Blob)||!model.mimeExtensions[photo.blob.type]||photo.blob.size>model.MAX_FILE)throw new Error('照片或视频格式不正确，单个文件请小于 50 MB');
     const tx=db.transaction(['records','images'],'readwrite'),done=complete(tx),store=tx.objectStore('records');
     const previous=await request(store.get(value.id));
-    if(previous && row._rev && row._rev!==previous._rev){value.id=uid();value.title=value.title.slice(0,70)+'（另一份）';}
+    const conflictingEdit = previous && row._rev && row._rev !== previous._rev;
+    const concurrentHealthDraft = previous && !previous.deleted && value.kind==='health' && !row._rev;
+    if(conflictingEdit || concurrentHealthDraft){value.id=uid();value.title=value.title.slice(0,70)+'（另一份）';}
     store.put({...value,_rev:value.rev,_base:value.id===row.id?previous?._base||'':'',_dirty:true});
     for(const photo of photos)tx.objectStore('images').put({id:photo.id,recordId:value.id,blob:photo.blob,mime:photo.blob.type,size:photo.blob.size,posterId:photo.posterId||'',name:photo.name||''});
     await done;notify();return value;
@@ -111,6 +113,12 @@
   async function pending() {
     const [records,albums]=await Promise.all([all('records'),all('albums')]);
     return {records:records.filter(row=>row._dirty),albums:albums.filter(row=>row._dirty)};
+  }
+  async function pendingPublication({healthId, includeHealth=false} = {}) {
+    const queue=await pending();
+    if(healthId) return {records:queue.records.filter(row=>row.kind==='health'&&row.id===healthId),albums:[]};
+    if(!includeHealth) queue.records=queue.records.filter(row=>row.kind!=='health');
+    return queue;
   }
   const dataURL=blob=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});
   async function blobFor(item) {
@@ -137,5 +145,5 @@
     for(const row of folderRows){const req=tx.objectStore('albums').get(row.id);req.onsuccess=()=>{if(!req.result){const rev=uid();tx.objectStore('albums').put({...row,rev,_rev:rev,_base:'',_dirty:true});}};}
     await done;notify();return prepared.length;
   }
-  window.Memories={init,list,get,image,save,remove,albums,addAlbum,pending,applyRemote,refresh,backup,restore,uid,notify,dataURL};
+  window.Memories={init,list,get,image,save,remove,albums,addAlbum,pending,pendingPublication,applyRemote,refresh,backup,restore,uid,notify,dataURL};
 })();
