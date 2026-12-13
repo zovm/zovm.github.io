@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#161729">
+  <meta name="robots" content="noindex,nofollow">
+  <title>尊嘟佳嘟 · 曾❤敏</title>
+  <link rel="preload" href="winter.webp" as="image">
+  <link rel="stylesheet" href="walk.css">
+  <script src="walk.js" defer></script>
+</head>
+<body>
+<main class="album">
+  <header>
+    <a href="../anniversary/index.html" class="back">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19v-7.7C3 10 4 9 5.4 9h13.2c1.4 0 2.4 1 2.4 2.3V19m-20 0h22M3 13q2.2 3.9 4.5 0 2.3 3.9 4.5 0 2 3.9 4.5 0 2.2 3.9 4.5 0M12 9V6m0-4q-3 4 0 4 3.3-.1 0-4Z"/></svg>
+      回到蛋糕
+    </a>
+    <h1>尊嘟佳嘟</h1>
+    <button id="sound" class="sound" type="button" aria-label="开启琴声" aria-pressed="false">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.7 18.5V6l13-2.8V16M6 9.5l12-2.6"/><ellipse cx="3.8" cy="18.5" rx="2.6" ry="2.2"/><ellipse cx="16.4" cy="16.2" rx="2.6" ry="2.2"/><path class="mute" d="M2 2l20 20"/></svg>
+      <span id="soundText">琴声关</span>
+    </button>
+  </header>
+  <figure>
+    <div id="stage" class="stage">
+      <canvas id="painting" role="img" aria-label="夜色里，男生独自踏上一条微微发亮的小路。"></canvas>
+      <div class="loader" role="status" id="load">…</div>
+      <div id="lanterns" class="lanterns" hidden>
+        <button type="button" class="memory" id="m1" aria-label="放大：花树下" hidden>
+          <img id="p1" src="memory-1.webp" alt="花树下" draggable="false">
+        </button>
+        <button type="button" class="memory" id="m5" aria-label="放大：散步时的晚霞" hidden>
+          <img id="p5" src="memory-5.webp" alt="散步时的晚霞" draggable="false">
+        </button>
+        <button type="button" class="memory" id="m3" aria-label="放大：日常片段" hidden>
+          <img id="p3" src="memory-3.webp" alt="日常片段" draggable="false">
+          <video id="v3" muted playsinline loop preload="metadata" poster="memory-3.webp" src="memory-3.mp4" aria-hidden="true" hidden></video>
+        </button>
+        <button type="button" class="memory" id="m6" aria-label="放大：两杯饮料" hidden>
+          <img id="p6" src="memory-6.webp" alt="两杯饮料" draggable="false">
+        </button>
+        <button type="button" class="memory" id="m2" aria-label="放大：水族馆" hidden>
+          <img id="p2" src="memory-2.webp" alt="水族馆" draggable="false">
+        </button>
+        <button type="button" class="memory" id="m7" aria-label="放大：水母缸前比心" hidden>
+          <img id="p7" src="memory-7.webp" alt="水母缸前比心" draggable="false">
+        </button>
+        <button type="button" class="memory" id="m8" aria-label="放大：一对猫咪头像" hidden>
+          <img id="p8" src="memory-8.webp" alt="一对猫咪头像" draggable="false">
+        </button>
+        <button type="button" class="memory" id="m10" aria-label="放大：写着彼此名字的拼豆小猫" hidden>
+          <img id="p10" src="memory-10.webp" alt="写着彼此名字的拼豆小猫" draggable="false">
+        </button>
+        <button type="button" class="memory" id="m9" aria-label="放大：拼图" hidden>
+          <img id="p9" src="memory-9.webp" alt="拼图" draggable="false">
+        </button>
+        <button type="button" class="memory" id="m11" aria-label="放大：公交车与日常" hidden>
+          <img id="p11" src="memory-11.webp" alt="公交车与日常" draggable="false">
+          <video id="v11" muted playsinline loop preload="metadata" poster="memory-11.webp" src="memory-11.mp4" aria-hidden="true" hidden></video>
+        </button>
+        <button type="button" class="memory" id="m4" aria-label="放大：网站里的爱心" hidden>
+          <img id="p4" src="memory-4.webp" alt="网站里的爱心" draggable="false">
+        </button>
+        <button type="button" class="memory" id="m12" aria-label="放大：牵手" hidden>
+          <img id="p12" src="memory-12.webp" alt="牵手" draggable="false">
+        </button>
+        <button type="button" class="memory" id="m13" aria-label="放大：蛋糕" hidden>
+          <img id="p13" src="memory-13.webp" alt="蛋糕" draggable="false">
+        </button>
+        <button type="button" class="memory" id="m14" aria-label="放大：两枚戒指" hidden>
+          <img id="p14" src="memory-14.webp" alt="两枚戒指" draggable="false">
+        </button>
+      </div>
+      <div class="ending" id="end" hidden>
+        <b>一周年快乐</b>
+      </div>
+      <noscript>请启用 JavaScript，和我一起走过这段夜路。</noscript>
+    </div>
+    <figcaption>
+      <div class="journey" id="journey" role="group" aria-label="点亮后，可轻点重看每段回忆">
+        <div class="track" id="progress" role="progressbar" aria-label="散步进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="trail"></div></div>
+        <button type="button" class="stop" aria-label="第一段回忆，尚未点亮" disabled><img alt="" src="memory-1.webp"></button>
+        <button type="button" class="stop" aria-label="第二段回忆，尚未点亮" disabled><img alt="" src="memory-2.webp"></button>
+        <button type="button" class="stop" aria-label="第三段回忆，尚未点亮" disabled><img alt="" src="memory-9.webp"></button>
+        <button type="button" class="stop" aria-label="第四段回忆，尚未点亮" disabled><img alt="" src="memory-12.webp"></button>
+        <svg class="heart" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 24C10 21 2 16 2 9c0-7 8-9 12-3 4-6 12-4 12 3 0 7-8 12-12 15Z"/></svg>
+      </div>
+    </figcaption>
+  </figure>
+  <div class="actions" id="actions" aria-label="散步控制">
+    <button type="button" id="retreat" class="alt" disabled>往回走</button>
+    <button type="button" id="forward" class="primary" disabled>
+      <svg class="icon feet" viewBox="0 0 28 28" aria-hidden="true"><g transform="rotate(-12 7 16)"><path d="M4 19c.6-2.5-2.4-4.6-1.4-8.3C3.5 6.9 7 6 8.9 8.5c1.8 2.8 1.2 6.7.6 10.5H4Zm.1 2h5.1c.4 4.2-5.1 5.3-5.1 0Z"/></g><g transform="translate(28 -5) scale(-1 1) rotate(-12 7 16)"><path d="M4 19c.6-2.5-2.4-4.6-1.4-8.3C3.5 6.9 7 6 8.9 8.5c1.8 2.8 1.2 6.7.6 10.5H4Zm.1 2h5.1c.4 4.2-5.1 5.3-5.1 0Z"/></g></svg>
+      按住前行
+    </button>
+    <button type="button" id="auto" class="alt" aria-pressed="false" disabled>自动走</button>
+  </div>
+  <div class="actions" id="again" hidden>
+    <button type="button" id="replay" class="primary">再走一遍</button>
+    <a class="alt" href="../anniversary/index.html">回到蛋糕</a>
+  </div>
+</main>
+<dialog id="viewer" aria-label="回忆">
+  <div class="viewer-inner">
+    <div class="viewer-tools">
+      <button type="button" id="previous" aria-label="上一张"><svg class="icon" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" id="next" aria-label="下一张"><svg class="icon" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button id="close" type="button" aria-label="关闭回忆">关闭</button>
+    </div>
+    <img id="largePhoto" alt="" hidden>
+    <video id="largeClip" muted playsinline controls loop preload="none" poster="memory-3.webp" src="memory-3.mp4" hidden></video>
+  </div>
+</dialog>
+</body>
+</html>

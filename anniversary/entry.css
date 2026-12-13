@@ -1,0 +1,47 @@
+@font-face{font-family:AnnYearScript;src:local("Snell Roundhand"),local("URW Chancery L");font-display:swap}
+.ann-year-entry{display:grid;position:relative;grid-template-columns:minmax(0,1fr) minmax(130px,.62fr);align-items:center;isolation:isolate;gap:4px;overflow:hidden;min-height:173px;padding:20px clamp(15px,4%,45px);margin:0 35px 32px;border:1px solid #c7918c;border-radius:25px;text-decoration:none;color:#482e3c;background:radial-gradient(ellipse at 79% 37%,#f8d4a7a8,transparent 47%),linear-gradient(111deg,#fff5e9,#f8e1d4 69%,#edc5bc);box-shadow:0 16px 36px #aa698017;transition:box-shadow .24s,border-color .24s}
+.ann-year-entry:hover{border-color:#a96976;box-shadow:0 19px 41px #aa698035}
+.ann-year-entry:focus-visible{outline:2px solid #8c3a56;outline-offset:4px}
+.ann-year-entry .ann-card-copy{position:relative;z-index:1;display:block}
+.ann-year-entry small{display:block;color:#803b53;font:700 .66rem/1.45 system-ui,sans-serif;letter-spacing:.16em}
+.ann-year-entry strong{display:block;color:#482e3c;font:700 clamp(1.52rem,3.2vw,2.5rem)/1.19 "Noto Serif SC","Songti SC","SimSun",serif;letter-spacing:.07em;margin:6px 0}
+.ann-year-entry .ann-card-note{display:block;color:#714658;font:500 clamp(.82rem,2vw,.92rem)/1.5 system-ui,sans-serif}
+.ann-year-entry .ann-card-arrow{display:inline-flex;align-items:center;gap:6px;margin-top:9px;color:#8f3f59;font:700 .84rem/1.5 system-ui,sans-serif}
+.ann-year-entry .ann-card-art{display:block;justify-self:center;width:100%;max-width:208px;transition:transform .26s}
+.ann-year-entry:hover .ann-card-art{transform:rotate(-3.5deg) translateY(-2px)}
+@media(max-width:760px){.ann-year-entry{margin:0 17px 26px;min-height:145px;gap:3px;grid-template-columns:minmax(0,1fr) minmax(95px,.58fr);border-radius:21px}}
+@media(prefers-reduced-motion:reduce){.ann-year-entry,.ann-year-entry .ann-card-art{transition:none}}
+.ann-year-entry .ann-card-art{height:auto;aspect-ratio:337 / 286}
+@media(max-width:520px){.ann-year-entry{min-height:146px;grid-template-columns:minmax(0,1fr) minmax(106px,.71fr)}}
+.tree-stage{position:relative;width:min(89vw,432px);margin:12px auto 0}
+.pluck-art{width:100%;height:auto;display:block;overflow:visible}
+.tree-stage .pluck-art,.ann-year-entry .pluck-art{transition:opacity .42s ease}
+.ann-year-entry .pluck-art{width:100%;max-width:235px;justify-self:center}
+.pluck-art .pluck-link{cursor:pointer;outline:none}
+.pluck-art .pluck-link:not(:focus):not(:hover) .pluck-hit{stroke:transparent}
+.pluck-art .pluck-link:hover .pluck-hit{stroke:#9c5169;stroke-width:1;stroke-dasharray:2 3}
+.pluck-art .pluck-link:focus-visible .pluck-hit{stroke:#7d304d;stroke-width:2;stroke-dasharray:2 2}
+.pluck-pose,.pluck-paper{transform-box:view-box;transform-origin:218px 109px}
+.pluck-pose{transform:rotate(8deg)}
+.pluck-paper{transform-origin:213px 137px}
+.pluck-tether{transition:opacity .19s ease}
+@media(prefers-reduced-motion:no-preference){
+ .pluck-pose{animation:pluck-rest 5.4s ease-in-out infinite}
+ @keyframes pluck-rest{0%,100%{transform:rotate(8deg)}50%{transform:rotate(-4deg)}}
+ .is-plucked .pluck-pose{animation:none}
+ .is-plucked .pluck-tether{opacity:0}
+ .is-plucked .pluck-paper{pointer-events:none;animation:paper-pluck .9s cubic-bezier(.18,.64,.22,1) forwards}
+ .is-plucked .pluck-hit{opacity:0}
+ @keyframes paper-pluck{
+  0%{transform:translate(0,0) rotate(0)}
+  24%{transform:translate(7px,-11px) rotate(12deg) scale(1.1)}
+  54%{transform:translate(31px,23px) rotate(-8deg) scale(1.21)}
+  100%{transform:translate(40px,77px) rotate(15deg) scale(1.27)}
+ }
+}
+.pluck-fade .pluck-art{opacity:0}
+body.entry-page:has(.pluck-fade) .entry-only h1{opacity:0;transform:translateY(-7px)}
+.entry-page .entry-only h1{transition:opacity .4s,transform .4s}
+.ann-year-entry:not(:has(.pluck-link:hover,.pluck-link:focus-visible)):hover{border-color:#c7918c;box-shadow:0 16px 36px #aa698017}
+@media(max-width:520px){.ann-year-entry .pluck-art{width:min(125%,169px);max-width:none}}
+.ann-year-entry .pluck-hit{x:171px;y:120px;width:88px;height:100px}
