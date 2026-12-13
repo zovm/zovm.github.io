@@ -18,9 +18,8 @@
 .tree-stage .pluck-art,.ann-year-entry .pluck-art{transition:opacity .42s ease}
 .ann-year-entry .pluck-art{width:100%;max-width:235px;justify-self:center}
 .pluck-art .pluck-link{cursor:pointer;outline:none}
-.pluck-art .pluck-link:not(:focus):not(:hover) .pluck-hit{stroke:transparent}
-.pluck-art .pluck-link:hover .pluck-hit{stroke:#9c5169;stroke-width:1;stroke-dasharray:2 3}
-.pluck-art .pluck-link:focus-visible .pluck-hit{stroke:#7d304d;stroke-width:2;stroke-dasharray:2 2}
+.pluck-art .pluck-hit{stroke:transparent}
+.pluck-art .pluck-link:focus-visible .pluck-hit{stroke:#7d304d;stroke-width:2}
 .pluck-pose,.pluck-paper{transform-box:view-box;transform-origin:218px 109px}
 .pluck-pose{transform:rotate(8deg)}
 .pluck-paper{transform-origin:213px 137px}
